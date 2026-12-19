@@ -2,6 +2,7 @@ services:
   - type: web
     name: ipl-arena-backend
     runtime: node
+    plan: free
     rootDir: backend
     buildCommand: npm install --include=dev && npm run db:generate && npm run build
     startCommand: npx prisma migrate deploy --schema=../prisma/schema.prisma && npm start
