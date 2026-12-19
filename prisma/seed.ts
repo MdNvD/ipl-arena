@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { PrismaClient, PlayerRole, MatchStatus } from '@prisma/client';
+import { PrismaClient, PlayerRole, MatchStatus } from '../backend/node_modules/.prisma/client';
 
 const prisma = new PrismaClient();
 
