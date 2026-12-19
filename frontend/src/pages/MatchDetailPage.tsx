@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { formatCricketScore, useAllMatches } from '@/hooks/useAllMatches';
+import { apiClient } from '@/services/api';
 import { getTeamByCode } from '@/data/teams';
 import { ALL_PLAYERS } from '@/data/players';
 import { TeamLogo } from '@/components/common/TeamLogo';
@@ -84,12 +85,18 @@ export const MatchDetailPage: React.FC = () => {
     queryKey: ['match-detail', matchId],
     queryFn: async () => {
       if (!matchId) return null;
-      const res = await fetch(`/api/match-detail/${matchId}`);
-      if (!res.ok) return null;
-      return (await res.json()) as MatchDetailPayload;
+      try {
+        const { data } = await apiClient.get<MatchDetailPayload>(`/match-detail/${matchId}`, {
+          timeout: 35000,
+        });
+        return data;
+      } catch {
+        return null;
+      }
     },
     enabled: Boolean(matchId),
     staleTime: 1000 * 60 * 30,
+    retry: 1,
   });
 
   if (!match && !detailLoading) {
