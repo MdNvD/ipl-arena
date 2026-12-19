@@ -2,7 +2,7 @@
   "name": "ipl-arena",
   "private": true,
   "version": "1.0.0",
-  "description": "IPL Arena – The Ultimate Cricket Experience (Full-stack portfolio project)",
+  "description": "Full-stack IPL cricket platform featuring all 10 franchises, 214 squad profiles, 1,243 match archives (2008–2026), live scorecards, 19-season analytics, Dark/Light mode, Express REST API, Prisma ORM & PostgreSQL.",
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",

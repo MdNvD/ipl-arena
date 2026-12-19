@@ -1,6 +1,10 @@
 # IPL Arena – The Ultimate Cricket Experience
 
-A modern, full-stack IPL cricket portfolio platform built with **React, TypeScript, Vite, Tailwind CSS, Framer Motion, GSAP ScrollTrigger, Lenis, Recharts, React Router, TanStack Query, Axios, Node.js, Express, PostgreSQL, and Prisma ORM**.
+> **Full-stack IPL cricket platform** featuring all 10 franchises, 214 squad profiles with real headshots, 1,243 verified matches (2008–2026), live `iplt20.com` scorecard proxying, 19-season Recharts analytics, Dark/Light mode, floating mobile dock, Express REST API, Prisma ORM, and PostgreSQL.
+
+**Repository:** https://github.com/MdNvD/ipl-arena
+
+Built with **React, TypeScript, Vite, Tailwind CSS, Framer Motion, GSAP ScrollTrigger, Lenis, Recharts, React Router, TanStack Query, Axios, Node.js, Express, PostgreSQL, and Prisma ORM**.
 
 ## Structure
 
