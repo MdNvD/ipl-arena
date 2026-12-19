@@ -1,0 +1,237 @@
+// IPL Arena — PostgreSQL & Prisma ORM Schema
+// Verified championship history & match archives (2008–2026)
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../backend/node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MatchStatus {
+  LIVE
+  UPCOMING
+  COMPLETED
+}
+
+enum PlayerRole {
+  BATTER
+  WICKETKEEPER_BATTER
+  ALL_ROUNDER
+  BOWLER
+}
+
+model Season {
+  id            String   @id @default(cuid())
+  year          Int      @unique
+  label         String
+  championCode  String?
+  isCompleted   Boolean  @default(true)
+  matches       Match[]
+  playerStats   PlayerStatistics[]
+  teamStats     TeamStatistics[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Team {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  code               String   @unique
+  name               String
+  shortName          String
+  owner              String
+  homeGround         String
+  city               String
+  captain            String
+  headCoach          String
+  battingCoach       String
+  bowlingCoach       String
+  fieldingCoach      String
+  championshipYears  Int[]
+  totalChampionships Int      @default(0)
+  description        String
+  primaryColor       String
+  secondaryColor     String
+  accentColor        String
+  gradient           String
+  players            Player[]
+  homeMatches        Match[]  @relation("MatchTeamA")
+  awayMatches        Match[]  @relation("MatchTeamB")
+  teamStats          TeamStatistics[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Player {
+  id            String             @id @default(cuid())
+  slug          String             @unique
+  name          String
+  teamCode      String
+  team          Team               @relation(fields: [teamCode], references: [code], onDelete: Restrict)
+  nationality   String
+  dateOfBirth   String?
+  role          PlayerRole
+  battingStyle  String?
+  bowlingStyle  String?
+  jerseyNumber  Int                @default(0)
+  isCaptain     Boolean            @default(false)
+  isFeatured    Boolean            @default(false)
+  matchesPlayed Int                @default(0)
+  runs          Int                @default(0)
+  wickets       Int                @default(0)
+  average       Float              @default(0)
+  strikeRate    Float              @default(0)
+  economy       Float?
+  highestScore  String?
+  bestBowling   String?
+  fifties       Int                @default(0)
+  hundreds      Int                @default(0)
+  fours         Int                @default(0)
+  sixes         Int                @default(0)
+  iplt20Url     String?
+  seasonStats   PlayerStatistics[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([teamCode])
+  @@index([role])
+}
+
+model Match {
+  id               String          @id
+  seasonYear       Int
+  season           Season          @relation(fields: [seasonYear], references: [year], onDelete: Restrict)
+  matchNumber      Int
+  stage            String
+  status           MatchStatus     @default(COMPLETED)
+  date             String
+  time             String
+  venue            String
+  city             String
+  teamACode        String
+  teamAName        String
+  teamAScore       String?
+  teamAOvers       String?
+  teamARefCode     String?
+  teamA            Team?           @relation("MatchTeamA", fields: [teamARefCode], references: [code], onDelete: SetNull)
+  teamBCode        String
+  teamBName        String
+  teamBScore       String?
+  teamBOvers       String?
+  teamBRefCode     String?
+  teamB            Team?           @relation("MatchTeamB", fields: [teamBRefCode], references: [code], onDelete: SetNull)
+  toss             String?
+  result           String?
+  playerOfTheMatch String?
+  scorecards       MatchScorecard[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([seasonYear])
+  @@index([teamACode])
+  @@index([teamBCode])
+  @@index([status])
+}
+
+model MatchScorecard {
+  id            String   @id @default(cuid())
+  matchId       String
+  match         Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  inningsNumber Int
+  label         String
+  teamCode      String
+  teamName      String
+  score         String
+  overs         String
+  runRate       String?
+  extrasJson    Json?
+  battingJson   Json
+  bowlingJson   Json
+  fowJson       Json
+  playingXI     String[]
+  didNotBat     String[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([matchId, inningsNumber])
+}
+
+model PlayerStatistics {
+  id          String   @id @default(cuid())
+  seasonYear  Int
+  season      Season   @relation(fields: [seasonYear], references: [year], onDelete: Cascade)
+  playerId    String?
+  player      Player?  @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  playerName  String
+  teamCode    String
+  category    String   // Orange Cap | Purple Cap | Most Sixes | Most Fours | Highest Strike Rate | Best Bowling Figures
+  rank        Int
+  value       String
+  numericVal  Float    @default(0)
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([seasonYear, category, rank])
+  @@index([seasonYear, category])
+}
+
+model TeamStatistics {
+  id            String   @id @default(cuid())
+  seasonYear    Int
+  season        Season   @relation(fields: [seasonYear], references: [year], onDelete: Cascade)
+  teamCode      String
+  team          Team     @relation(fields: [teamCode], references: [code], onDelete: Cascade)
+  matchesPlayed Int      @default(0)
+  wins          Int      @default(0)
+  losses        Int      @default(0)
+  winPercentage Float    @default(0)
+  highestScore  String   @default("0/0")
+  titles        Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([seasonYear, teamCode])
+}
+
+model Video {
+  id           String   @id
+  title        String
+  description  String
+  category     String
+  duration     String
+  publishedAt  String
+  views        String
+  thumbnailUrl String?
+  thumbnailKey String
+  externalUrl  String
+  isFeatured   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category])
+}
+
+model NewsArticle {
+  id           String   @id
+  slug         String   @unique
+  title        String
+  excerpt      String
+  content      String
+  category     String
+  author       String
+  publishedAt  String
+  readTime     String
+  thumbnailUrl String?
+  thumbnailKey String
+  externalUrl  String?
+  isFeatured   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category])
+}

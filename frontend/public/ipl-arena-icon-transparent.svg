@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <!-- Smooth 10-franchise unity gradient ring (Transparent Background Version) -->
+    <linearGradient id="iplUnityRingT" x1="10" y1="10" x2="118" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15" />
+      <stop offset="12%" stop-color="#F97316" />
+      <stop offset="26%" stop-color="#EF4444" />
+      <stop offset="38%" stop-color="#E11D48" />
+      <stop offset="50%" stop-color="#EC4899" />
+      <stop offset="62%" stop-color="#8B5CF6" />
+      <stop offset="74%" stop-color="#0078D7" />
+      <stop offset="86%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#14B8A6" />
+    </linearGradient>
+
+    <linearGradient id="batBladeT" x1="36" y1="90" x2="88" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CBD5E1" />
+      <stop offset="50%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E2E8F0" />
+    </linearGradient>
+
+    <linearGradient id="ballGradT" x1="34" y1="28" x2="58" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316" />
+      <stop offset="52%" stop-color="#EF4444" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+
+    <linearGradient id="arcTrailT" x1="32" y1="88" x2="94" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15" stop-opacity="0.18" />
+      <stop offset="45%" stop-color="#00D4FF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="64" cy="64" r="56.5" stroke="url(#iplUnityRingT)" stroke-width="6.5" />
+  <circle cx="64" cy="64" r="49" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
+
+  <path
+    d="M36 86 C54 98, 86 91, 95 66"
+    stroke="url(#arcTrailT)"
+    stroke-width="4.5"
+    stroke-linecap="round"
+  />
+
+  <g stroke-linecap="round">
+    <rect x="48" y="47" width="6" height="40" rx="3" fill="#E2E8F0" opacity="0.35" />
+    <rect x="61" y="45" width="6" height="42" rx="3" fill="#E2E8F0" opacity="0.45" />
+    <rect x="74" y="47" width="6" height="40" rx="3" fill="#E2E8F0" opacity="0.35" />
+    <rect x="47" y="41" width="16" height="3.8" rx="1.9" fill="#FACC15" />
+    <rect x="65" y="41" width="16" height="3.8" rx="1.9" fill="#F97316" />
+  </g>
+
+  <g transform="rotate(42 64 64)">
+    <rect x="60.5" y="21" width="7" height="24" rx="3.5" fill="#00D4FF" />
+    <rect x="60.5" y="21" width="7" height="8" rx="3.2" fill="#14B8A6" />
+    <path
+      d="M55 47 C55 43.5 58 42 64 42 C70 42 73 43.5 73 47 L73 91 C73 94.5 70 97 64 97 C58 97 55 94.5 55 91 Z"
+      fill="url(#batBladeT)"
+    />
+    <line x1="64" y1="45" x2="64" y2="91" stroke="#0F172A" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round" />
+  </g>
+
+  <circle cx="43" cy="40" r="12.5" fill="url(#ballGradT)" />
+  <path
+    d="M34.5 34.5 C39 39.5, 42.5 44, 49.5 48"
+    stroke="#FFFFFF"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-dasharray="2.8 2.6"
+  />
+</svg>

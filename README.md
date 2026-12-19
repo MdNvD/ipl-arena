@@ -1,0 +1,67 @@
+# IPL Arena – The Ultimate Cricket Experience
+
+A modern, full-stack IPL cricket portfolio platform built with **React, TypeScript, Vite, Tailwind CSS, Framer Motion, GSAP ScrollTrigger, Lenis, Recharts, React Router, TanStack Query, Axios, Node.js, Express, PostgreSQL, and Prisma ORM**.
+
+## Structure
+
+- `frontend/` – React + TypeScript + Vite SPA (all 13 routes, Dark/Light theme toggle, floating mobile dock, shimmer skeletons, route-level lazy loading, and 4-sketch homepage layout)
+- `backend/` – Express.js + TypeScript REST API with Zod validation, Helmet, CORS, Prisma ORM integration, live `iplt20.com` scorecard proxy, and automatic verified local JSON fallback when PostgreSQL is offline
+- `prisma/` – PostgreSQL schema (`Season`, `Team`, `Player`, `Match`, `MatchScorecard`, `PlayerStatistics`, `TeamStatistics`, `Video`, `NewsArticle`), seed script, and exported verified dataset snapshot (`prisma/data/seed-data.json`)
+- `docker-compose.yml` – Optional local PostgreSQL 16 service
+
+## REST API Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health check reporting active data source (`database` or `local-fallback`) |
+| `GET` | `/api/teams` | All 10 IPL franchises |
+| `GET` | `/api/teams/:slug` | Team profile by slug or code |
+| `GET` | `/api/players` | Squad players (supports `?team=`, `?role=`, `?nationality=`, `?search=`) |
+| `GET` | `/api/players/:slug` | Player career profile |
+| `GET` | `/api/matches` | Match archive (supports `?season=`, `?team=`, `?status=`, `?search=`, `?limit=`, `?offset=`) |
+| `GET` | `/api/matches/:id` | Single match summary |
+| `GET` | `/api/match-detail/:matchId` | Live official scorecard proxy from `iplt20.com` with TTL cache |
+| `GET` | `/api/stats` | Season summary & leaders (`?season=`) |
+| `GET` | `/api/stats/players` | Top run scorers & wicket takers |
+| `GET` | `/api/stats/teams` | Franchise win rate & title comparison |
+| `GET` | `/api/videos` | Latest videos (`?category=`) |
+| `GET` | `/api/news` | Latest news articles (`?category=`, `?search=`) |
+| `GET` | `/api/news/:slug` | Single news article |
+
+## Running Locally
+
+### Frontend (standalone or connected)
+
+```bash
+npm run dev
+```
+
+To point the frontend at the Express backend, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL=http://localhost:4000/api`.
+
+### Backend (works immediately with or without PostgreSQL)
+
+```bash
+npm run dev:backend
+```
+
+Copy `backend/.env.example` to `backend/.env` to customize `PORT`, `CORS_ORIGIN`, or `DATABASE_URL`.
+
+### PostgreSQL + Prisma Setup (Optional via Docker)
+
+```bash
+npm run db:up
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
+
+## Verification Scripts
+
+```bash
+npm run typecheck
+npm run typecheck:backend
+npm run lint
+npm run build
+npm run build:backend
+npm run db:validate
+```
