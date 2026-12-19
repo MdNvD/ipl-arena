@@ -13,7 +13,6 @@ import {
   Users,
 } from 'lucide-react';
 import { formatCricketScore, useAllMatches } from '@/hooks/useAllMatches';
-import { apiClient } from '@/services/api';
 import { getTeamByCode } from '@/data/teams';
 import { ALL_PLAYERS } from '@/data/players';
 import { TeamLogo } from '@/components/common/TeamLogo';
@@ -85,13 +84,17 @@ export const MatchDetailPage: React.FC = () => {
     queryKey: ['match-detail', matchId],
     queryFn: async () => {
       if (!matchId) return null;
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 35000);
       try {
-        const { data } = await apiClient.get<MatchDetailPayload>(`/match-detail/${matchId}`, {
-          timeout: 35000,
-        });
-        return data;
+        // Same-origin /api works in local dev (Vite middleware) AND production (Vercel rewrite -> Render, zero CORS)
+        const res = await fetch(`/api/match-detail/${matchId}`, { signal: controller.signal });
+        if (!res.ok) return null;
+        return (await res.json()) as MatchDetailPayload;
       } catch {
         return null;
+      } finally {
+        window.clearTimeout(timer);
       }
     },
     enabled: Boolean(matchId),
