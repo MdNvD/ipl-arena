@@ -20,4 +20,4 @@ databases:
   - name: ipl-arena-db
     plan: free
     databaseName: ipl_arena
-    user: postgres
+    user: ipl_arena_user
