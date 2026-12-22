@@ -1,15 +1,32 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export type Theme = 'dark' | 'light';
 
+export interface ThemeTransitionOrigin {
+  x: number;
+  y: number;
+}
+
 const STORAGE_KEY = 'ipl-arena-theme';
+const REVEAL_DURATION_MS = 850;
+const REVEAL_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 interface ThemeContextValue {
   theme: Theme;
   isLight: boolean;
-  setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
+  setTheme: (theme: Theme, origin?: ThemeTransitionOrigin) => void;
+  toggleTheme: (origin?: ThemeTransitionOrigin) => void;
 }
+
+interface ViewTransitionLike {
+  ready: Promise<void>;
+  finished: Promise<void>;
+}
+
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (updateCallback: () => void) => ViewTransitionLike;
+};
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -43,6 +60,7 @@ function applyThemeToDocument(theme: Theme, animate = false) {
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(getInitialTheme);
+  const transitionIdRef = useRef(0);
 
   useEffect(() => {
     applyThemeToDocument(theme, false);
@@ -65,19 +83,80 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => mq.removeEventListener('change', handleChange);
   }, []);
 
-  const setTheme = useCallback((next: Theme) => {
+  const setTheme = useCallback((next: Theme, origin?: ThemeTransitionOrigin) => {
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Ignore storage errors
     }
-    applyThemeToDocument(next, true);
-    setThemeState(next);
+
+    const doc = document as DocumentWithViewTransition;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canViewTransition =
+      typeof doc.startViewTransition === 'function' && !prefersReducedMotion;
+
+    if (!canViewTransition) {
+      applyThemeToDocument(next, !prefersReducedMotion);
+      setThemeState(next);
+      return;
+    }
+
+    const x = origin?.x ?? window.innerWidth / 2;
+    const y = origin?.y ?? 0;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const root = document.documentElement;
+    const transitionId = ++transitionIdRef.current;
+    root.classList.remove('theme-transitioning');
+    root.classList.add('view-transition-theme');
+
+    const transition = doc.startViewTransition(() => {
+      flushSync(() => {
+        applyThemeToDocument(next, false);
+        setThemeState(next);
+      });
+    });
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: REVEAL_DURATION_MS,
+            easing: REVEAL_EASING,
+            pseudoElement: '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {
+        // Ignore aborted transition if user toggles rapidly
+      });
+
+    transition.finished
+      .catch(() => {
+        // Ignore aborted transition cleanup errors
+      })
+      .finally(() => {
+        if (transitionIdRef.current === transitionId) {
+          root.classList.remove('view-transition-theme');
+        }
+      });
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  }, [theme, setTheme]);
+  const toggleTheme = useCallback(
+    (origin?: ThemeTransitionOrigin) => {
+      setTheme(theme === 'dark' ? 'light' : 'dark', origin);
+    },
+    [theme, setTheme]
+  );
 
   return (
     <ThemeContext.Provider value={{ theme, isLight: theme === 'light', setTheme, toggleTheme }}>

@@ -17,11 +17,19 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   const { isLight, toggleTheme } = useTheme();
   const label = isLight ? 'Switch to dark mode' : 'Switch to light mode';
 
+  const handleToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    toggleTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  };
+
   if (variant === 'menu') {
     return (
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={handleToggle}
         aria-label={label}
         className={`flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 font-grotesk text-xs font-semibold transition-colors ${
           isLight
@@ -73,7 +81,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={handleToggle}
       aria-label={label}
       title={label}
       className={`relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border transition-all duration-300 ${
