@@ -4,6 +4,7 @@ import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 import { getArticleBySlug, NEWS_ARTICLES } from '@/data/news';
 import { getMediaAsset } from '@/assets/media';
 import { NewsCard } from '@/components/News/NewsSection';
+import { AnchorButton, LinkButton } from '@/components/common/Button';
 
 export const NewsDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -28,13 +29,15 @@ export const NewsDetailPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#080B14] pb-24 pt-32">
       <article className="mx-auto max-w-[920px] px-4 sm:px-6 lg:px-10">
-        <Link
+        <LinkButton
           to="/news"
-          className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em] text-white hover:border-[#00D4FF]/60"
+          variant="secondary"
+          size="sm"
+          className="mb-8"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All News
-        </Link>
+        </LinkButton>
 
         <span className="inline-block rounded-full border border-[#FBBF24]/40 bg-[#FBBF24]/15 px-3.5 py-1 font-grotesk text-xs font-bold uppercase tracking-[0.16em] text-[#FBBF24]">
           {article.category}
@@ -73,14 +76,15 @@ export const NewsDetailPage: React.FC = () => {
 
         {article.externalUrl && (
           <div className="mt-10">
-            <a
+            <AnchorButton
               href={article.externalUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#00D4FF] px-6 py-3 font-grotesk text-xs font-bold uppercase tracking-[0.16em] text-[#080B14] transition hover:scale-105"
+              variant="primary"
+              size="md"
             >
               Read Full Story on IPLT20.com
-            </a>
+            </AnchorButton>
           </div>
         )}
       </article>

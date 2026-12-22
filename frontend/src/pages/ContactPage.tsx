@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Mail, MapPin, Send } from 'lucide-react';
 import { SectionHeading } from '@/components/common/SectionHeading';
+import { Button } from '@/components/common/Button';
 
 export const ContactPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
@@ -87,13 +88,10 @@ export const ContactPage: React.FC = () => {
                     className="w-full rounded-xl border border-white/10 bg-[#080B14] px-4 py-3 text-sm text-white outline-none focus:border-[#00D4FF]/60"
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#00D4FF] px-6 py-3.5 font-grotesk text-xs font-bold uppercase tracking-[0.16em] text-[#080B14] transition hover:opacity-95"
-                >
+                <Button type="submit" variant="primary" size="lg" fullWidth>
                   <Send className="h-4 w-4" />
                   Send Message
-                </button>
+                </Button>
               </form>
             )}
           </div>

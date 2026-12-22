@@ -35,7 +35,7 @@ export const PlayerDetailPage: React.FC = () => {
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
         <Link
           to="/players"
-          className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em] text-white hover:border-[#00D4FF]/60"
+          className="btn-base btn-secondary mb-8 inline-flex items-center gap-2 rounded-full px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All Players

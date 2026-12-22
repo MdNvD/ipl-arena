@@ -40,10 +40,8 @@ export const NewsPage: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-grotesk text-xs font-bold transition ${
-                  category === cat
-                    ? 'bg-gradient-to-r from-[#8B5CF6] to-[#00D4FF] text-[#080B14]'
-                    : 'border border-white/10 bg-[#111827] text-[#9CA3AF] hover:text-white'
+                className={`btn-base shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-grotesk text-xs font-bold ${
+                  category === cat ? 'btn-primary' : 'btn-secondary'
                 }`}
               >
                 {cat}

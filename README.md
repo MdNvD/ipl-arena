@@ -33,6 +33,34 @@ Built with **React, TypeScript, Vite, Tailwind CSS, Framer Motion, GSAP ScrollTr
 | `GET` | `/api/videos` | Latest videos (`?category=`) |
 | `GET` | `/api/news` | Latest news articles (`?category=`, `?search=`) |
 | `GET` | `/api/news/:slug` | Single news article |
+| `GET` | `/api/auth/providers` | Reports which OAuth / email-reset providers are configured |
+| `GET` | `/api/auth/me` | Returns the currently signed-in user from HTTP-only session cookie |
+| `POST` | `/api/auth/register` | Email/password signup (bcrypt cost 12) |
+| `POST` | `/api/auth/login` | Email/password sign-in |
+| `POST` | `/api/auth/logout` | Revokes the active session in PostgreSQL and clears cookie |
+| `POST` | `/api/auth/forgot-password` | Issues a 1-hour hashed password reset token |
+| `POST` | `/api/auth/reset-password` | Resets password and revokes all prior sessions |
+| `GET` | `/api/auth/google` | Starts Google OAuth 2.0 flow (with CSRF state cookie) |
+| `GET` | `/api/auth/facebook` | Starts Facebook OAuth 2.0 flow (with CSRF state cookie) |
+
+## Authentication & OAuth Setup
+
+Configure these environment variables in `backend/.env` (locally) or in **Render → Environment** (production). See [backend/.env.example](backend/.env.example) for the full template.
+
+1. **Core URLs:**
+   - `APP_URL` – Frontend origin (e.g. `http://localhost:5173` locally, `https://ipl-arena-gules.vercel.app` in production)
+   - `API_PUBLIC_URL` – Public base URL used for OAuth callbacks (e.g. `http://localhost:4000` locally, or `https://ipl-arena-gules.vercel.app` in production via Vercel's `/api/*` proxy)
+2. **Google OAuth 2.0:**
+   - Create an OAuth 2.0 Client ID at https://console.cloud.google.com/apis/credentials
+   - Add Authorized Redirect URI: `<API_PUBLIC_URL>/api/auth/google/callback`
+   - Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+3. **Facebook OAuth 2.0:**
+   - Create a Meta App with Facebook Login at https://developers.facebook.com/apps
+   - Add Valid OAuth Redirect URI: `<API_PUBLIC_URL>/api/auth/facebook/callback`
+   - Set `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET`
+4. **Password Reset Emails (SMTP):**
+   - Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`
+   - When SMTP is omitted in local development, password reset links are printed directly to the backend terminal console.
 
 ## Running Locally
 

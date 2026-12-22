@@ -6,6 +6,7 @@ import { matchesRouter } from './matchesRoutes';
 import { statsRouter } from './statsRoutes';
 import { videosRouter } from './videosRoutes';
 import { newsRouter } from './newsRoutes';
+import { authRouter } from './authRoutes';
 import { getLiveMatchDetail } from '../controllers/matchesController';
 
 export const apiRouter = Router();
@@ -20,6 +21,7 @@ apiRouter.get('/health', async (_req, res) => {
   });
 });
 
+apiRouter.use('/auth', authRouter);
 apiRouter.use('/teams', teamsRouter);
 apiRouter.use('/players', playersRouter);
 apiRouter.use('/matches', matchesRouter);

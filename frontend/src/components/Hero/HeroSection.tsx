@@ -242,14 +242,14 @@ export const HeroSection: React.FC = () => {
           >
             <Link
               to="/teams"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#00D4FF] px-7 py-3.5 font-grotesk text-xs font-bold uppercase tracking-[0.16em] text-[#080B14] shadow-[0_12px_36px_rgba(0,212,255,0.28)] transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_16px_46px_rgba(139,92,246,0.42)]"
+              className="btn-base btn-primary-on-dark group inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 font-grotesk text-xs font-bold uppercase tracking-[0.16em]"
             >
               Explore Teams
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
             <Link
               to="/matches"
-              className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-[#080B14]/55 px-7 py-3.5 font-grotesk text-xs font-bold uppercase tracking-[0.16em] text-white backdrop-blur-md transition-all duration-300 hover:border-[#00D4FF]/70 hover:bg-white/12"
+              className="btn-base btn-secondary keep-white inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 font-grotesk text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md"
             >
               View Matches
             </Link>
@@ -437,7 +437,7 @@ export const HeroSection: React.FC = () => {
                       </div>
                       <Link
                         to={`/players/${activeLegend.slug}`}
-                        className="shrink-0 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 font-grotesk text-[10px] font-bold uppercase tracking-[0.14em] text-white transition hover:border-white/40 hover:bg-white/12"
+                        className="btn-base btn-secondary shrink-0 rounded-full px-3.5 py-1.5 font-grotesk text-[10px] font-bold uppercase tracking-[0.14em]"
                       >
                         Profile
                       </Link>

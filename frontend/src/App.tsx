@@ -34,6 +34,10 @@ const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default:
 const ContactPage = lazy(() =>
   import('@/pages/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
+const AuthPage = lazy(() => import('@/pages/AuthPage').then((m) => ({ default: m.AuthPage })));
+const ResetPasswordPage = lazy(() =>
+  import('@/pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
+);
 
 const RouteFallback: React.FC = () => (
   <div className="mx-auto min-h-[70vh] max-w-[1400px] space-y-6 px-4 pb-20 pt-32 sm:px-6 lg:px-10">
@@ -54,6 +58,8 @@ export const App: React.FC = () => (
     <BrowserRouter>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route element={<MainLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/matches" element={<MatchesPage />} />

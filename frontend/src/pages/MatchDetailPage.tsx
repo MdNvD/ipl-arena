@@ -168,7 +168,7 @@ export const MatchDetailPage: React.FC = () => {
       <div className="mx-auto max-w-[1260px] space-y-8 px-4 sm:px-6 lg:px-10">
         <Link
           to="/matches"
-          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em] text-white hover:border-[#00D4FF]/60"
+          className="btn-base btn-secondary inline-flex items-center gap-2 rounded-full px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Matches
@@ -360,10 +360,8 @@ export const MatchDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveInnIdx('ALL')}
-              className={`rounded-full px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em] transition ${
-                activeInnIdx === 'ALL'
-                  ? 'bg-gradient-to-r from-[#8B5CF6] to-[#00D4FF] text-[#080B14]'
-                  : 'border border-white/12 bg-[#111827] text-[#9CA3AF] hover:text-white'
+              className={`btn-base rounded-full px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em] ${
+                activeInnIdx === 'ALL' ? 'btn-primary' : 'btn-secondary'
               }`}
             >
               Both Innings
@@ -373,10 +371,8 @@ export const MatchDetailPage: React.FC = () => {
                 key={inn.label}
                 type="button"
                 onClick={() => setActiveInnIdx(idx)}
-                className={`rounded-full px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em] transition ${
-                  activeInnIdx === idx
-                    ? 'bg-gradient-to-r from-[#8B5CF6] to-[#00D4FF] text-[#080B14]'
-                    : 'border border-white/12 bg-[#111827] text-[#9CA3AF] hover:text-white'
+                className={`btn-base rounded-full px-4 py-2 font-grotesk text-xs font-bold uppercase tracking-[0.14em] ${
+                  activeInnIdx === idx ? 'btn-primary' : 'btn-secondary'
                 }`}
               >
                 {inn.teamCode || `Inn ${idx + 1}`} · {inn.score}

@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, User, X } from 'lucide-react';
+import { LogOut, Search, User, X } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
 import { TEAMS } from '@/data/teams';
 import { ALL_PLAYERS } from '@/data/players';
 import { NEWS_ARTICLES } from '@/data/news';
@@ -23,14 +24,41 @@ const NAV_ITEMS = [
 export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [searchOrigin, setSearchOrigin] = useState<string>('50% -48px');
   const [query, setQuery] = useState('');
   const searchBtnRef = useRef<HTMLButtonElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { isLight } = useTheme();
+  const { user, logout } = useAuth();
   const isHome = location.pathname === '/';
   const overDarkHero = isLight && isHome && !scrolled;
+
+  useEffect(() => {
+    setAccountOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const handleOutside = (event: MouseEvent | TouchEvent) => {
+      if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [accountOpen]);
 
   const updateSearchOrigin = useCallback(() => {
     const btn = searchBtnRef.current;
@@ -151,16 +179,18 @@ export const Navbar: React.FC = () => {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  className={`relative rounded-full px-4 py-1.5 font-grotesk text-[13px] font-semibold transition-colors duration-200 ${
+                  className={`btn-nav relative rounded-full border border-transparent px-4 py-1.5 font-grotesk text-[13px] font-semibold ${
                     active ? 'text-white' : 'text-[#9CA3AF] hover:text-white'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="activeNavPill"
-                      transition={{ duration: 0.35, ease: EASE_PREMIUM }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#8B5CF6]/45 to-[#00D4FF]/35 ring-1 ring-white/20"
-                    />
+                      transition={{ duration: 0.3, ease: EASE_PREMIUM }}
+                      className="absolute inset-0 rounded-full border border-white/14 bg-white/10"
+                    >
+                      <span className="absolute bottom-[3px] left-1/2 h-[2px] w-4 -translate-x-1/2 rounded-full bg-[#20C4D8]" />
+                    </motion.span>
                   )}
                   <span className="relative z-10">{item.label}</span>
                 </NavLink>
@@ -176,17 +206,74 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={openSearch}
               aria-label="Open global search"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#E5E7EB] transition-all duration-200 hover:border-[#00D4FF]/60 hover:bg-[#00D4FF]/10 hover:text-white"
+              className="btn-nav flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#E5E7EB] hover:text-white"
             >
               <Search className="h-4 w-4" />
             </button>
-            <Link
-              to="/about"
-              aria-label="Arena Info & Profile"
-              className="hidden h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#E5E7EB] transition-all duration-200 hover:border-[#8B5CF6]/60 hover:bg-[#8B5CF6]/15 hover:text-white sm:flex"
-            >
-              <User className="h-4 w-4" />
-            </Link>
+            {user ? (
+              <div ref={accountRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAccountOpen((prev) => !prev)}
+                  aria-label="Account menu"
+                  aria-expanded={accountOpen}
+                  aria-haspopup="menu"
+                  className="btn-nav flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-[#394354] bg-white/10 text-xs font-extrabold text-white"
+                >
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.name}
+                      className="h-full w-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span>{user.name.trim().charAt(0).toUpperCase() || 'U'}</span>
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {accountOpen && (
+                    <motion.div
+                      role="menu"
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                      transition={{ duration: 0.2, ease: EASE_PREMIUM }}
+                      className="absolute right-0 top-full z-50 mt-2.5 w-60 overflow-hidden rounded-2xl border border-white/12 bg-[#0D1322]/98 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+                    >
+                      <div className="border-b border-white/10 px-3 py-2.5">
+                        <p className="truncate font-display text-sm font-bold text-white">
+                          {user.name}
+                        </p>
+                        <p className="truncate text-xs text-[#9CA3AF]">{user.email}</p>
+                      </div>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={async () => {
+                          setAccountOpen(false);
+                          await logout();
+                          navigate('/');
+                        }}
+                        className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left font-grotesk text-xs font-semibold text-[#F87171] transition hover:bg-red-500/12"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Sign out
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <Link
+                to="/auth"
+                aria-label="Sign in or register"
+                className="btn-nav flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#E5E7EB] hover:text-white"
+              >
+                <User className="h-4 w-4" />
+              </Link>
+            )}
           </div>
         </div>
       </header>

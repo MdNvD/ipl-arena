@@ -7,6 +7,31 @@
   --accent-purple: #8B5CF6;
   --accent-blue: #00D4FF;
   --accent-gold: #FBBF24;
+  --btn-primary-bg: #F1F0E8;
+  --btn-primary-text: #101522;
+  --btn-primary-border: #F1F0E8;
+  --btn-secondary-bg: transparent;
+  --btn-secondary-border: #394354;
+  --btn-secondary-text: #E5E7EB;
+  --btn-ghost-text: #CBD5E1;
+  --btn-accent: #D4AF37;
+  --btn-accent-hover-bg: rgba(212, 175, 55, 0.09);
+  --btn-accent-glow: rgba(212, 175, 55, 0.28);
+  --btn-focus-ring: rgba(212, 175, 55, 0.72);
+  --btn-transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --arena-gradient: linear-gradient(
+    90deg,
+    #FACC15 0%,
+    #F97316 11%,
+    #EF4444 22%,
+    #E11D48 33%,
+    #EC4899 44%,
+    #8B5CF6 56%,
+    #0078D7 67%,
+    #3B82F6 78%,
+    #38BDF8 89%,
+    #00D4FF 100%
+  );
   --text-primary: #FFFFFF;
   --text-secondary: #9CA3AF;
   --border-subtle: rgba(255, 255, 255, 0.08);
@@ -220,6 +245,16 @@ html.light {
   --border-glow: rgba(124, 58, 237, 0.35);
   --glass-bg: rgba(255, 255, 255, 0.85);
   --glass-panel: rgba(255, 255, 255, 0.82);
+  --btn-primary-bg: #101522;
+  --btn-primary-text: #F1F0E8;
+  --btn-primary-border: #101522;
+  --btn-secondary-border: rgba(57, 67, 84, 0.45);
+  --btn-secondary-text: #101522;
+  --btn-ghost-text: #334155;
+  --btn-accent: #B8941F;
+  --btn-accent-hover-bg: rgba(212, 175, 55, 0.12);
+  --btn-accent-glow: rgba(184, 148, 31, 0.22);
+  --btn-focus-ring: rgba(184, 148, 31, 0.78);
   color-scheme: light;
 }
 
@@ -377,6 +412,10 @@ html.light .text-\[\#FBBF24\]:not(.keep-dark):not(.keep-dark *) {
   color: #B45309;
 }
 
+html.light .text-\[\#D4AF37\]:not(.keep-dark):not(.keep-dark *) {
+  color: #9A7B16;
+}
+
 html.light .text-\[\#A78BFA\]:not(.keep-dark):not(.keep-dark *),
 html.light .text-\[\#C4B5FD\]:not(.keep-dark):not(.keep-dark *) {
   color: #6D28D9;
@@ -407,7 +446,170 @@ html.light .bg-\[\#111827\] textarea {
   color: #0F172A;
 }
 
-/* Active gradient pills inside mobile dock stay crisp dark */
+/* Active label text helper for primary pills inside light/dark modes */
 html.light .dock-active-text {
-  color: #080B14 !important;
+  color: #101522 !important;
+}
+
+/* ============================================================
+   GENERAL-PURPOSE BUTTON SYSTEM
+   Warm ivory primary, dark transparent secondary, subtle gold hover.
+   Team-specific colours & intentional brand gradients untouched.
+   ============================================================ */
+.btn-base,
+.btn-primary,
+.btn-primary-on-dark,
+.btn-secondary,
+.btn-ghost,
+.btn-nav {
+  transition: transform var(--btn-transition),
+    border-color var(--btn-transition),
+    background-color var(--btn-transition),
+    color var(--btn-transition),
+    box-shadow var(--btn-transition),
+    opacity var(--btn-transition);
+}
+
+.btn-base:focus-visible,
+.btn-primary:focus-visible,
+.btn-primary-on-dark:focus-visible,
+.btn-secondary:focus-visible,
+.btn-ghost:focus-visible,
+.btn-nav:focus-visible {
+  outline: 2px solid var(--btn-focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-base:disabled,
+.btn-base[aria-disabled='true'],
+.btn-primary:disabled,
+.btn-primary[aria-disabled='true'],
+.btn-primary-on-dark:disabled,
+.btn-primary-on-dark[aria-disabled='true'],
+.btn-secondary:disabled,
+.btn-secondary[aria-disabled='true'],
+.btn-ghost:disabled,
+.btn-ghost[aria-disabled='true'],
+.btn-nav:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-primary {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: 1px solid var(--btn-primary-border);
+}
+
+.btn-primary:hover:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(-2px);
+  border-color: var(--btn-accent);
+  box-shadow: 0 8px 22px -10px var(--btn-accent-glow);
+}
+
+.btn-primary:active:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 2px 8px -4px var(--btn-accent-glow);
+}
+
+.btn-secondary {
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+  border: 1px solid var(--btn-secondary-border);
+}
+
+.btn-secondary:hover:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(-2px);
+  border-color: var(--btn-accent);
+  background-color: var(--btn-accent-hover-bg);
+  color: var(--text-primary);
+  box-shadow: 0 8px 20px -12px var(--btn-accent-glow);
+}
+
+.btn-secondary:active:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--btn-ghost-text);
+  border: 1px solid transparent;
+}
+
+.btn-ghost:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: rgba(212, 175, 55, 0.35);
+  background-color: var(--btn-accent-hover-bg);
+  color: var(--text-primary);
+}
+
+.btn-ghost:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(0.985);
+}
+
+/* Primary button placed directly over dark imagery (e.g. Hero stadium, Video modal) */
+.btn-primary-on-dark {
+  background-color: #F1F0E8;
+  color: #101522;
+  border: 1px solid #F1F0E8;
+}
+
+.btn-primary-on-dark:hover:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(-2px);
+  border-color: #D4AF37;
+  box-shadow: 0 8px 22px -10px rgba(212, 175, 55, 0.38);
+}
+
+.btn-primary-on-dark:active:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Keep dark-surface contrast inside .keep-dark containers regardless of theme */
+.keep-dark .btn-secondary {
+  color: #E5E7EB;
+  border-color: #394354;
+}
+
+.keep-dark .btn-secondary:hover:not(:disabled):not([aria-disabled='true']) {
+  color: #FFFFFF;
+  border-color: #D4AF37;
+  background-color: rgba(212, 175, 55, 0.1);
+}
+
+/* Preserve ink inheritance inside primary buttons in Light Mode */
+html.light .btn-primary:not(.keep-dark):not(.keep-dark *) *,
+html.light .btn-primary-on-dark,
+html.light .btn-primary-on-dark * {
+  color: inherit;
+}
+
+html.light .btn-secondary:hover:not(:disabled):not(.keep-dark):not(.keep-dark *) {
+  color: #101522;
+}
+
+.btn-primary-tab {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: 1px solid var(--btn-primary-border);
+  transition: background-color var(--btn-transition),
+    border-color var(--btn-transition),
+    color var(--btn-transition);
+}
+
+/* Nav icon/pill subtle gold hover + tactile press without overriding active indicators */
+.btn-nav:hover:not(:disabled) {
+  border-color: rgba(212, 175, 55, 0.55);
+  background-color: var(--btn-accent-hover-bg);
+}
+
+.btn-nav:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.arena-gradient-text {
+  background-image: var(--arena-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

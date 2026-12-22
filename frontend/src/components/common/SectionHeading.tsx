@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { LinkButton } from '@/components/common/Button';
 
 interface SectionHeadingProps {
   eyebrow?: string;
@@ -36,13 +36,15 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
     <div className="flex flex-wrap items-center gap-3">
       {rightSlot}
       {actionLabel && actionTo && (
-        <Link
+        <LinkButton
           to={actionTo}
-          className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-grotesk text-xs font-semibold uppercase tracking-[0.14em] text-white transition-all duration-300 hover:border-[#00D4FF]/60 hover:bg-[#00D4FF]/10"
+          variant="secondary"
+          size="sm"
+          className="group px-5 py-2.5 font-semibold"
         >
           {actionLabel}
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-        </Link>
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+        </LinkButton>
       )}
     </div>
   </div>
