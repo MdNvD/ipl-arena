@@ -3,9 +3,9 @@ import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import {
   env,
+  isEmailResetConfigured,
   isFacebookOAuthConfigured,
   isGoogleOAuthConfigured,
-  isSmtpConfigured,
 } from '../config/env';
 import { HttpError } from '../middleware/errorHandler';
 import {
@@ -107,7 +107,7 @@ export function getAuthProviders(_req: Request, res: Response): void {
   res.json({
     google: isGoogleOAuthConfigured,
     facebook: isFacebookOAuthConfigured,
-    emailResetConfigured: isSmtpConfigured,
+    emailResetConfigured: isEmailResetConfigured,
   });
 }
 

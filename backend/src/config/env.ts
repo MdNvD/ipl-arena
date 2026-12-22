@@ -38,6 +38,11 @@ export const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM || 'IPL Arena <no-reply@iplarena.app>',
   },
+  brevo: {
+    apiKey: process.env.BREVO_API_KEY || '',
+    senderEmail: process.env.BREVO_SENDER_EMAIL || '',
+    senderName: process.env.BREVO_SENDER_NAME || 'IPL Arena',
+  },
 };
 
 export const isGoogleOAuthConfigured = Boolean(
@@ -51,3 +56,9 @@ export const isFacebookOAuthConfigured = Boolean(
 export const isSmtpConfigured = Boolean(
   env.smtp.host && env.smtp.user && env.smtp.pass
 );
+
+export const isBrevoConfigured = Boolean(
+  env.brevo.apiKey && env.brevo.senderEmail
+);
+
+export const isEmailResetConfigured = isBrevoConfigured || isSmtpConfigured;
