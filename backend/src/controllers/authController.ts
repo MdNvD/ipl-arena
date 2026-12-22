@@ -5,6 +5,7 @@ import {
   env,
   isEmailResetConfigured,
   isFacebookOAuthConfigured,
+  isGitHubOAuthConfigured,
   isGoogleOAuthConfigured,
 } from '../config/env';
 import { HttpError } from '../middleware/errorHandler';
@@ -107,6 +108,7 @@ export function getAuthProviders(_req: Request, res: Response): void {
   res.json({
     google: isGoogleOAuthConfigured,
     facebook: isFacebookOAuthConfigured,
+    github: isGitHubOAuthConfigured,
     emailResetConfigured: isEmailResetConfigured,
   });
 }
@@ -425,5 +427,140 @@ export async function handleFacebookCallback(req: Request, res: Response): Promi
   } catch (err) {
     console.error('[Facebook OAuth Error]', err);
     errorRedirect('Something went wrong during Facebook sign-in.');
+  }
+}
+
+export function startGitHubOAuth(_req: Request, res: Response, next: NextFunction): void {
+  if (!isGitHubOAuthConfigured) {
+    next(
+      new HttpError(
+        503,
+        'GitHub sign-in is not configured on this server yet. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.'
+      )
+    );
+    return;
+  }
+
+  const state = crypto.randomBytes(24).toString('hex');
+  setOAuthStateCookie(res, state);
+
+  const redirectUri = `${env.apiPublicUrl}/api/auth/github/callback`;
+  const params = new URLSearchParams({
+    client_id: env.github.clientId,
+    redirect_uri: redirectUri,
+    scope: 'read:user user:email',
+    state,
+  });
+
+  res.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
+}
+
+export async function handleGitHubCallback(req: Request, res: Response): Promise<void> {
+  const errorRedirect = (msg: string) =>
+    res.redirect(`${env.appUrl}/auth?error=${encodeURIComponent(msg)}`);
+
+  if (!isGitHubOAuthConfigured) {
+    errorRedirect('GitHub sign-in is not configured.');
+    return;
+  }
+
+  const code = String(req.query.code || '');
+  const state = String(req.query.state || '');
+
+  if (!code || !verifyOAuthState(req, res, state)) {
+    errorRedirect('GitHub sign-in could not be verified. Please try again.');
+    return;
+  }
+
+  try {
+    const redirectUri = `${env.apiPublicUrl}/api/auth/github/callback`;
+    const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        client_id: env.github.clientId,
+        client_secret: env.github.clientSecret,
+        code,
+        redirect_uri: redirectUri,
+      }),
+    });
+
+    if (!tokenRes.ok) {
+      errorRedirect('GitHub sign-in failed while exchanging authorization code.');
+      return;
+    }
+
+    const tokenJson = (await tokenRes.json()) as { access_token?: string };
+    if (!tokenJson.access_token) {
+      errorRedirect('GitHub sign-in did not return an access token.');
+      return;
+    }
+
+    const ghHeaders = {
+      Authorization: `Bearer ${tokenJson.access_token}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'IPL-Arena',
+    };
+
+    const profileRes = await fetch('https://api.github.com/user', { headers: ghHeaders });
+    if (!profileRes.ok) {
+      errorRedirect('Could not fetch your GitHub profile.');
+      return;
+    }
+
+    const profile = (await profileRes.json()) as {
+      id?: number;
+      login?: string;
+      name?: string | null;
+      email?: string | null;
+      avatar_url?: string | null;
+    };
+
+    let email = profile.email || '';
+    let emailVerified = false;
+
+    if (!email) {
+      const emailsRes = await fetch('https://api.github.com/user/emails', { headers: ghHeaders });
+      if (emailsRes.ok) {
+        const emails = (await emailsRes.json()) as Array<{
+          email: string;
+          primary: boolean;
+          verified: boolean;
+        }>;
+        const primaryVerified = emails.find((e) => e.primary && e.verified);
+        const anyVerified = emails.find((e) => e.verified);
+        const chosen = primaryVerified || anyVerified || emails[0];
+        if (chosen) {
+          email = chosen.email;
+          emailVerified = chosen.verified;
+        }
+      }
+    } else {
+      emailVerified = true;
+    }
+
+    if (!profile.id || !email) {
+      errorRedirect('GitHub account did not provide an email address.');
+      return;
+    }
+
+    const user = await upsertOAuthUser({
+      provider: 'GITHUB',
+      providerId: String(profile.id),
+      email,
+      name: profile.name || profile.login || email.split('@')[0],
+      avatarUrl: profile.avatar_url || null,
+      emailVerified,
+    });
+
+    const session = await createSession(user.id, getRequestMeta(req));
+    setSessionCookie(res, session.token, session.expiresAt);
+    res.redirect(`${env.appUrl}/`);
+  } catch (err) {
+    console.error('[GitHub OAuth Error]', err);
+    errorRedirect('Something went wrong during GitHub sign-in.');
   }
 }

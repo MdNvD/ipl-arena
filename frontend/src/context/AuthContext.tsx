@@ -5,7 +5,7 @@ export interface AuthUser {
   name: string;
   email: string;
   avatarUrl: string | null;
-  provider: 'LOCAL' | 'GOOGLE' | 'FACEBOOK';
+  provider: 'LOCAL' | 'GOOGLE' | 'FACEBOOK' | 'GITHUB';
   emailVerified: boolean;
   createdAt: string;
 }
@@ -13,6 +13,7 @@ export interface AuthUser {
 export interface AuthProviders {
   google: boolean;
   facebook: boolean;
+  github: boolean;
   emailResetConfigured: boolean;
 }
 
@@ -57,6 +58,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [providers, setProviders] = useState<AuthProviders>({
     google: false,
     facebook: false,
+    github: false,
     emailResetConfigured: false,
   });
 

@@ -30,6 +30,10 @@ export const env = {
     appId: process.env.FACEBOOK_APP_ID || '',
     appSecret: process.env.FACEBOOK_APP_SECRET || '',
   },
+  github: {
+    clientId: process.env.GITHUB_CLIENT_ID || '',
+    clientSecret: process.env.GITHUB_CLIENT_SECRET || '',
+  },
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT || 587),
@@ -51,6 +55,10 @@ export const isGoogleOAuthConfigured = Boolean(
 
 export const isFacebookOAuthConfigured = Boolean(
   env.facebook.appId && env.facebook.appSecret
+);
+
+export const isGitHubOAuthConfigured = Boolean(
+  env.github.clientId && env.github.clientSecret
 );
 
 export const isSmtpConfigured = Boolean(

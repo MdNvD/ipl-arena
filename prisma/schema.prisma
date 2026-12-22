@@ -28,6 +28,7 @@ enum AuthProvider {
   LOCAL
   GOOGLE
   FACEBOOK
+  GITHUB
 }
 
 model Season {

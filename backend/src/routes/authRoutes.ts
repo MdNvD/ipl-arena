@@ -4,12 +4,14 @@ import {
   getAuthProviders,
   getCurrentUser,
   handleFacebookCallback,
+  handleGitHubCallback,
   handleGoogleCallback,
   login,
   logout,
   register,
   resetPassword,
   startFacebookOAuth,
+  startGitHubOAuth,
   startGoogleOAuth,
 } from '../controllers/authController';
 import { createRateLimiter } from '../middleware/rateLimit';
@@ -43,3 +45,6 @@ authRouter.get('/google/callback', handleGoogleCallback);
 
 authRouter.get('/facebook', startFacebookOAuth);
 authRouter.get('/facebook/callback', handleFacebookCallback);
+
+authRouter.get('/github', startGitHubOAuth);
+authRouter.get('/github/callback', handleGitHubCallback);

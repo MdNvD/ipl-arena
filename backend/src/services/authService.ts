@@ -14,7 +14,7 @@ export interface PublicUser {
   name: string;
   email: string;
   avatarUrl: string | null;
-  provider: 'LOCAL' | 'GOOGLE' | 'FACEBOOK';
+  provider: 'LOCAL' | 'GOOGLE' | 'FACEBOOK' | 'GITHUB';
   emailVerified: boolean;
   createdAt: Date;
 }
@@ -169,7 +169,7 @@ export async function loginWithEmail(input: {
 }
 
 export async function upsertOAuthUser(input: {
-  provider: 'GOOGLE' | 'FACEBOOK';
+  provider: 'GOOGLE' | 'FACEBOOK' | 'GITHUB';
   providerId: string;
   email: string;
   name: string;
@@ -179,7 +179,11 @@ export async function upsertOAuthUser(input: {
   const prisma = await requireDb();
   const email = input.email.trim().toLowerCase();
   const providerEnum =
-    input.provider === 'GOOGLE' ? AuthProvider.GOOGLE : AuthProvider.FACEBOOK;
+    input.provider === 'GOOGLE'
+      ? AuthProvider.GOOGLE
+      : input.provider === 'GITHUB'
+        ? AuthProvider.GITHUB
+        : AuthProvider.FACEBOOK;
 
   const byProvider = await prisma.user.findUnique({
     where: {
